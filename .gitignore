@@ -16,6 +16,7 @@ results_final/artifacts/
 *.pt
 *.pth
 *.safetensors
+weights/checkpoints/
 *.zip
 *.tar.gz
 
