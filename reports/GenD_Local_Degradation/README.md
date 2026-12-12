@@ -1,24 +1,27 @@
-# Does It Matter Which Frames Are Degraded?
+# Deepfake Detection under Partial Frame Degradation
 
-AI3143 Computer Vision · A four-frame study of GenD for video deepfake detection
+Residual adaptation and learned frame weighting for GenD · AI3143 Computer Vision
 
 ## Compile the report
 
-Open `main.tex` in Overleaf and choose **XeLaTeX**. The five vector figures and the references are included. No model files, Python environment or raw data are needed to compile. To show an author line, fill in the empty `\TeamNames` definition near the top. Check page breaks after adding long names or changing fonts.
+Open `main.tex` in Overleaf and choose **pdfLaTeX**. The five vector figures and the references are included. No model files, Python environment or raw data are needed to compile. The two-column layout uses the Times family for text and mathematics via mathptmx. The public copy compiles anonymously. A private copy can define `\PaperAuthors` in a local `authors.tex` file. Keep that file and any compiled document with student numbers out of version control.
 
 For a local TeX Live installation, run the following from this directory.
 
 ```bash
-xelatex -halt-on-error main.tex
-xelatex -halt-on-error main.tex
+pdflatex -halt-on-error main.tex
+pdflatex -halt-on-error main.tex
 ```
 
 ## Rebuild the figures
 
 ```bash
-python -m pip install numpy matplotlib pandas
+python -m pip install numpy matplotlib pandas pillow reportlab pymupdf
+python architecture.py
 python figures.py
 ```
+
+The architecture script draws Figure 2 as a vector PDF and exports a high-resolution PNG. It uses the Grace Hopper illustration from Matplotlib sample data to depict clean, blurred and JPEG-compressed inputs. This example is independent of the test videos. The class and weight vectors in the schematic are symbolic. The main paper uses the PDF files directly. Install Ghostscript to embed the Times fonts when regenerating the figures. All figure captions are set by LaTeX.
 
 The published snapshot in `plot_data.json` uses probabilities and proportions before rounding. Figure 1 contains the six anonymized scores for one real clip, with the first bit of each mask corresponding to frame 1. Figure 2 is a schematic. Figures 3–5 use aggregate results.
 
@@ -47,4 +50,4 @@ The script regenerates the plot snapshot and checks the saved paired predictions
 
 Table 1 uses `results/aggregate_all_conditions.summary.csv` with training count 2. The mask adapter corresponds to `uniform` in Experiment A. The incremental comparison with clean-only training uses `results/bootstrap_all_conditions.csv`. The GenD comparison is from the later paired analysis. Table 4 uses the test rows of `diagnostics/adapter_mechanism_stage2_20261125/adapter_summary.csv` and `residual_metrics_summary.csv` (R2 and R4, all videos). The separate DFDC transfer check uses `results_dfdc/aggregate_celebdf.summary.csv`.
 
-Experiment B uses a separate learned checkpoint for each seed. Its `uniform` rule means equal pooling on those fixed scores. A and B have different training protocols and test patterns. The two improvements must not be added. The tables are typeset in LaTeX and should be updated alongside the text if results change.
+Experiment B uses a separate learned checkpoint for each seed. Its `uniform` rule means equal pooling on those fixed scores. A and B have different training protocols and test patterns. Report the two comparisons separately. The tables are typeset in LaTeX and should be updated alongside the text if results change.

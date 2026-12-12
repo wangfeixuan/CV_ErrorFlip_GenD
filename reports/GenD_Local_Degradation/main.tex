@@ -1,81 +1,104 @@
-% Compile twice with XeLaTeX. Optional author line below.
-\documentclass[11pt,letterpaper]{article}
-\usepackage[letterpaper,textwidth=6.53in,textheight=9.23in,top=.84in,footskip=26pt]{geometry}
-\usepackage{fontspec}
-\IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{\setmainfont{TeX Gyre Termes}}
-\IfFontExistsTF{Liberation Sans}{\setsansfont{Liberation Sans}}{\setsansfont{TeX Gyre Heros}}
-\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor,microtype,caption,titlesec}
-\usepackage{hyperref}
-\definecolor{ink}{HTML}{132C43}
-\definecolor{accent}{HTML}{00756D}
-\hypersetup{pdftitle={Does It Matter Which Frames Are Degraded? A Four-Frame Study of GenD},colorlinks=true,allcolors=accent}
-\newcommand{\TeamNames}{} % Enter the group members and student IDs here.
-\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
-\newcommand{\fig}[2]{\par\vspace{4pt}\noindent\includegraphics[width=\linewidth]{figures/#1.pdf}\par\nobreak{\captionof{figure}{#2}\par}\vspace{3pt}}
-\newcommand{\ctab}[1]{\par{\captionof{table}{#1}\par}\nobreak}
-\newcommand{\tstart}[1]{\begingroup\small\renewcommand{\arraystretch}{1.11}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}
-\newcommand{\tend}{\bottomrule\end{tabular*}\par\endgroup\vspace{3pt}}
-\titleformat{\section}{\sffamily\bfseries\large\color{ink}}{\color{accent}\thesection}{.65em}{}
-\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{ink}}{\thesubsection}{.65em}{}
-\titlespacing*{\section}{0pt}{9pt}{3pt}
-\titlespacing*{\subsection}{0pt}{6pt}{2pt}
-\captionsetup{hypcap=false,font=small,labelfont={bf,color=accent},labelsep=period,skip=3pt,singlelinecheck=false}
-\linespread{1.045}
-\setlength{\parskip}{5pt}
-\setlength{\parindent}{0pt}
-\setlength{\emergencystretch}{1em}
-\raggedbottom
+% Compile twice with pdfLaTeX. The student copy includes authors.tex.
+\documentclass[10pt,letterpaper,twocolumn]{article}
+\usepackage[letterpaper,textwidth=6.94in,textheight=9.21in,top=.83in,footskip=26pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathptmx,graphicx,booktabs,microtype}
+\usepackage{caption,titlesec,flushend}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Deepfake Detection under Partial Frame Degradation with Residual Adaptation and Learned Frame Weighting}}
+\IfFileExists{authors.tex}{\input{authors.tex}}{\newcommand{\PaperAuthors}{Anonymous authors}}
+\setlength{\columnsep}{.26in}
+\setlength{\parindent}{1em}
+\linespread{1.04}
+\widowpenalty=9000
+\clubpenalty=9000
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{1.6em}
+\renewcommand{\topfraction}{.92}
+\renewcommand{\bottomfraction}{.9}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.78}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{.42em}{}
+\titleformat{\subsection}{\normalfont\bfseries\fontsize{11}{12.5}\selectfont}{\thesubsection.}{.42em}{}
+\titlespacing*{\section}{0pt}{11pt plus 1pt minus 1pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 1pt minus 1pt}{3pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=4pt,singlelinecheck=false}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\fig}[2]{\par%
+ \begin{figure}[!htbp]\centering\includegraphics[width=\linewidth]{figures/#1.pdf}
+ \caption{#2}\label{fig:#1}\end{figure}\par}
+\newcommand{\ctab}[1]{\par\begin{table}[!htbp]\centering\caption{#1}}
+\newcommand{\tstart}[1]{\footnotesize\setlength{\tabcolsep}{2pt}
+ \renewcommand{\arraystretch}{1.12}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}
+\newcommand{\tend}{\bottomrule\end{tabular*}\end{table}\par}
 \begin{document}
-{\sffamily\small\bfseries\color{accent} AI3143 \quad Computer Vision\hfill BNBU \quad Fall 2026}\par
-\vspace{4pt}
-{\sffamily\bfseries\color{ink}\fontsize{21}{25}\selectfont Does It Matter Which Frames Are Degraded?\par}
-{\sffamily\color{ink}\large A Four-Frame Study of GenD for Video Deepfake Detection\par}
-\ifx\TeamNames\empty\else{\small\TeamNames\par}\fi
-\vspace{2pt}
-\noindent{\color{accent}\rule{\linewidth}{.9pt}}\par
-{\small\lead{Abstract}
-A detector that samples only four faces from a video can change its verdict when blur moves between frames. We hold the video, frame indices and degradation strength fixed and vary which two faces are affected. On 78 held-out Celeb-DF videos, a residual adapter trained on six blur placements raises mean accuracy from 83.12\% to 90.38\%. Training on clean examples alone reaches 88.89\%. In a separate experiment with two different degradations, we reuse identical frame probabilities and change how they are pooled. Learned weights raise the share of videos classified correctly under all twelve placements by 5.13--5.56 percentage points over equal weights. All gains on this measure come from fake videos. More real videos trigger false alarms, and balanced accuracy falls under all three degradation pairs. The choice of pooling rule therefore depends on which errors a screening system can tolerate.\par}
-\section{When the same video gets two verdicts}
-Consider a screening system with a budget of four face crops per upload. In one real video, GenD assigns a fake probability of 0.432 when frames 1 and 2 are blurred. Moving the second blur to frame 3 raises the score to 0.540, enough to flag the video. The number of degraded frames has stayed constant. Which two frames carry the remaining evidence matters.
-\fig{example}{One real test video under every pair of blurred frames, shown for seed 2026. The dashed line marks the decision threshold. The adapter keeps all six scores below it. The case illustrates a failure mode. Its prevalence is measured over the full test split in Section~4.}
-GenD averages scores from 32 uniformly sampled frames in its published evaluation and studies robustness to image transformations~\cite{gend}. Our four-frame setting deliberately limits redundancy. Prior studies have examined how prediction aggregation affects video detection~\cite{pool} and how detectors cope with changes in image quality~\cite{quality}. We connect these questions by moving damage among a fixed set of observations.
+\raggedbottom
+\twocolumn[{\begin{center}
+{\fontsize{17}{20}\selectfont\bfseries Deepfake Detection under Partial Frame Degradation\\
+with Residual Adaptation and Learned Frame Weighting\par}
+\vspace{10pt}
+{\large\PaperAuthors\par}
+\vspace{5pt}
+{\normalsize BNBU \quad AI3143 Computer Vision \quad Fall 2026\par}
+\end{center}\vspace{5pt}}]
+{\centering\large\bfseries Abstract\par}\vspace{5pt}
+\noindent\itshape
+A detector that samples only four faces from a video can change its verdict when blur moves between frames. We hold the video, frame indices and degradation strength fixed and vary which two faces are affected. On 78 held-out Celeb-DF videos, a residual adapter trained on six blur placements raises mean accuracy from 83.12\% to 90.38\%. Training on clean examples alone reaches 88.89\%. In a separate experiment with two different degradations, we reuse identical frame probabilities and change how they are pooled. Learned weights raise the share of videos classified correctly under all twelve placements by 5.13--5.56 percentage points over equal weights. All gains on this measure come from fake videos. More real videos trigger false alarms, and balanced accuracy falls under all three degradation pairs. Which pooling rule to use depends on the relative cost of missed fakes and false alarms.\par\normalfont
+\section{Introduction}
+Consider a video screening system that can inspect just four face crops per upload. Suppose a moment of camera motion blurs two frames. Will it matter which two are affected? Figure~\ref{fig:example} illustrates how the location of the affected frames can change a decision. For one real video, GenD assigns a fake probability of 0.432 when frames 1 and 2 are blurred. Moving the second blur to frame 3 raises the score to 0.540, enough to flag the video. The number of degraded frames and the blur strength stay fixed. This shifts the decision from automatic acceptance to manual review.
+\fig{example}{Predicted fake probability for a real test video (seed 2026). Moving blur from frames 1 and 2 to frames 1 and 3 pushes GenD above the 0.5 threshold. The mask adapter stays below it for all six placements.}
+
+A detector may achieve high average accuracy while making inconsistent predictions on individual videos. Conversely, a detector that always predicts the same class is stable even when it is wrong. We therefore track both the correctness of each decision and the set of decisions for each video.
 
 We ask three questions. How often does moving the degradation change a decision? How much does exposure to partial blur add beyond training on clean faces? With frame scores held fixed, which videos benefit from weighting, and which incur new errors?
-\newpage
-\begingroup
-\linespread{1}\selectfont
-\setlength{\parskip}{4pt}
-\setlength{\abovedisplayskip}{5pt}
-\setlength{\belowdisplayskip}{5pt}
-\setlength{\belowdisplayshortskip}{3pt}
-\section{Two interventions at different stages of detection}
-\lead{Shared representation.}
-We freeze the CLIP ViT-L/14 encoder from GenD and cache a normalized 1,024-dimensional vector $z_i$ for each version of frame $i$. A residual adapter and a two-class head produce the frame probability $p_i$. We predict fake when the video score $P$ reaches 0.5.
+
+To answer these questions, we enumerate all possible placements for each test video. We pair each degraded decision with its clean counterpart to distinguish a failure caused by degradation from an error already present on the clean video.
+\section{Related Work}
+GenD evaluates generalization across benchmarks and averages probabilities from 32 uniformly sampled frames at test time~\cite{gend}. Its experiments on image transformations motivate our choice of blur, JPEG compression and resizing. We reduce the sampling budget to four frames to study a regime in which a single frame accounts for one quarter of an equally weighted prediction.
+
+Charitidis et al.~\cite{pool} study how the processing and aggregation of frame predictions influence video decisions. Le and Woo~\cite{quality} address quality variation through intra-model collaboration. We investigate where these problems intersect. Holding degradation strength and count fixed allows us to isolate the effect of placement. Reusing the same frame probabilities then isolates what changes when the detector assigns different weights to those frames.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/design.pdf}
+\caption{GenD with residual adaptation and learned frame weighting. The shared adapter adds a scaled residual to each frozen feature before normalization. The classifier yields fake probabilities $p_i$ and the scorer assigns weights $w_i$ across the four frames. Their weighted sum gives the video score $P=\sum_i w_i p_i$. Experiment A uses equal weights and bypasses the scorer. The Matplotlib sample portrait of Grace Hopper illustrates the inputs only.}
+\label{fig:model}
+\end{figure*}
+\section{Method}
+Figure~\ref{fig:model} shows the two decisions we study separately. Experiment A changes how we train the adapter and classifier. Experiment B uses a separate model trained on mixed degradation and changes only the rule for combining its predictions. The two models have different training objectives and checkpoints, so their gains cannot be added. Neither model needs a clean reference video or a map of the degraded frames at inference.
+\subsection{Shared representation}
+We cache the normalized 1,024-dimensional feature $z_i$ from the frozen GenD CLIP ViT-L/14 encoder. The adapter adds a residual to each feature and normalizes the sum.
 \[
- h_i=\frac{z_i+\tanh(a)R(z_i)}{\|z_i+\tanh(a)R(z_i)\|_2},
- \qquad p_i=\mathrm{softmax}(Wh_i+b)_{\mathrm{fake}},\qquad
+ h_i=\frac{z_i+\tanh(a)R(z_i)}{\|z_i+\tanh(a)R(z_i)\|_2}.
+\]
+A two-class head produces a fake probability for each crop. The nonnegative pooling weights sum to one.
+\[
+ p_i=\mathrm{softmax}(Wh_i+b)_{\mathrm{fake}},\quad
  P=\sum_{i=1}^{4}w_i p_i .
 \]
-The residual branch $R$ uses a down-projection, GELU, dropout and an up-projection. We initialize $a$ at zero and the head from GenD. We train the head together with the adapter. A comparison to frozen GenD therefore measures their joint effect.
-\fig{design}{Experiment A changes the training objective and keeps equal frame weights. Experiment B trains a separate model for mixed degradation, then reuses the same four scores for every pooling rule within each seed. Gains across rows cannot be added.}
-\subsection{A. Learning from all six blur placements}
+We predict fake if $P\geq 0.5$. The residual branch $R$ uses a down-projection, GELU, dropout and an up-projection. We initialize $a$ at zero and the head from GenD. We train the head together with the adapter. Comparisons with frozen GenD measure their joint effect.
+
+\subsection{Residual adaptation under partial blur}
 We give each frame weight $1/4$. Let $\ell_m$ be the binary cross-entropy of the video score for placement $m$ and $\ell_0$ the clean loss. The mask adapter minimizes
 \[
  L_A=0.5\,\ell_0+\tfrac{1}{6}\sum_{m=1}^{6}\ell_m .
 \]
 The clean-only control uses $1.5\,\ell_0$ with the same architecture. A flip-weighted variant triples the weight of placements where clean GenD is right and blurred GenD is wrong. A hard-mask variant targets the largest current loss among those placements, falling back to all six if none qualify. These choices use labels only during training.
-\subsection{B. Learning how to pool four frame scores}
+\subsection{Learning frame weights}
 In heterogeneous degradation-aware (HDA) pooling, a small network maps each adapted feature to $s_i$, giving $w_i=\exp(s_i)/\sum_j\exp(s_j)$. The clean loss uses equal weights. For each mixed example we sample one of twelve blur and JPEG placements. We add a ranking penalty to favor the two clean frames and a regularizer to discourage concentrating all weight on one frame. With $u_i=1/4$ and $\bar{s}_C,\bar{s}_D$ the mean scores of clean and degraded frames,
 \[
- L_B=0.5\,\ell_0+\ell_m+0.05\,\mathrm{softplus}(0.25-\bar{s}_C+\bar{s}_D)
-       +0.01\,D_{\mathrm{KL}}(w\|u).
+\begin{aligned}
+L_B ={}& 0.5\,\ell_0+\ell_m+0.01\,D_{\mathrm{KL}}(w\|u)\\
+&+0.05\,\mathrm{softplus}(0.25-\bar{s}_C+\bar{s}_D).
+\end{aligned}
 \]
 At inference, the model sees only the four input features. We compare its weights to equal weights and confidence weights proportional to $1/(H(p_i)+0.05)$, where $H$ is binary entropy. Confidence gives more influence to decisive predictions, including confidently wrong ones.
-\newpage
-\endgroup
-\section{Evaluation protocol and training controls}
+
+\section{Experimental Setup}
 \lead{Data and split.}
-We use 518 videos from Celeb-DF v2~\cite{celeb} with four aligned $256\times256$ face crops per video. The fixed training, validation and test splits contain 362 (124 real, 238 fake), 78 (27 real, 51 fake) and 78 (27 real, 51 fake) videos, respectively. The split keeps related videos in the same source group, including fakes from the same identity pair. Individuals can still appear in different pairs. The test split contains 52 groups. Early exploration covered the full subset, so we treat this as an internal evaluation.
+We use 518 videos from Celeb-DF v2~\cite{celeb} with four aligned $256\times256$ face crops per video. The fixed training, validation and test splits contain 362 (124 real, 238 fake), 78 (27 real, 51 fake) and 78 (27 real, 51 fake) videos, respectively. Source groups stay within one split. Fakes with the same identity pair stay together, although pairs can share individuals. The test split contains 52 groups. Early exploration covered the full subset, so we treat this as an internal evaluation.
 
 \lead{Controlled changes.}
 We apply a Gaussian blur with a $9\times9$ kernel, JPEG compression at quality 30 with 4:2:0 subsampling, or bicubic downsampling to 25\% of each side followed by resizing back. Experiment A assigns one transformation to two of four frames, giving $\binom{4}{2}=6$ placements. Experiment B assigns two different transformations to distinct frames, giving $4\times3=12$. Each condition gives 468 or 936 video decisions per seed, respectively. Only blur is used for degraded training in A. In B, both pairs involving resize are held out from training.
@@ -88,10 +111,11 @@ For video $v$, let $r_v$ be the fraction of placements it classifies correctly. 
 
 \lead{Uncertainty.}
 Paired 95\% bootstrap intervals resample the 52 source groups 10,000 times, retaining all placements and seeds for each sampled group. They describe variation across groups on this split. We report exploratory comparisons without multiplicity adjustment.
-\subsection{How much does exposure to blur add?}
+\section{Results}
+\subsection{Effect of training with blur}
 \ctab{Experiment A. Mean video accuracy (\%) across three seeds. Each degraded column averages the six placements. Clean inputs use one decision per video.}
 \tstart{lrrrr}
-Training method & Clean & Blur & JPEG & Resize\\ \midrule
+Method & Clean & Blur & JPEG & Resize\\ \midrule
 Frozen GenD & 85.90 & 83.12 & 88.03 & 88.46\\
 Clean-only adapter & 91.88 & 88.89 & 91.88 & 91.17\\
 \textbf{Mask adapter} & \textbf{93.59} & \textbf{90.38} & 92.59 & 91.31\\
@@ -99,18 +123,20 @@ Flip-weighted adapter & \textbf{93.59} & 90.31 & \textbf{92.66} & 91.31\\
 Hard-mask adapter & 92.74 & 89.67 & 92.24 & 91.10\\
 Feature restoration & 93.16 & 89.67 & 91.95 & \textbf{92.59}\\
 \tend
-On blur the mask adapter gains 7.26 percentage points over GenD (95\% interval $[1.46,14.04]$). Clean-only training already gains 5.77 points. The additional gain from mask training is 1.50 points with an interval of $[-0.16,3.40]$. Its advantages over clean-only training on JPEG and resize are just 0.71 and 0.14 points. These controls leave the specific benefit of blur exposure uncertain.
+Table~1 compares six methods. Under blur, the mask adapter gains 7.26 percentage points over GenD (95\% interval $[1.46,14.04]$). Clean-only training already gains 5.77 points. The additional gain from mask training is 1.50 points with an interval of $[-0.16,3.40]$. Its advantages over clean-only training on JPEG and resize are just 0.71 and 0.14 points. These controls leave the specific benefit of blur exposure uncertain.
 
-\newpage
-\section{Which mistakes does the adapter correct?}
-Frozen GenD changes its verdict on 10.26\% of videos across blur placements. JPEG reveals a larger problem. Its mean accuracy is 88.03\%, above GenD's clean result, yet 17.95\% of videos receive both verdicts as the JPEG placement varies. A mean over individual decisions conceals this sensitivity.
-\fig{paired}{Experiment A. The left panel counts videos classified correctly on every placement. The right panel counts videos whose predicted label changes across placements. Each point is a three-seed mean.}
+Flip weighting changes accuracy by about 0.07 points or less relative to the mask adapter. We use the simpler mask adapter for the paired analysis.
+
+\subsection{Sensitivity to degradation placement}
+As Figure~\ref{fig:paired} shows, frozen GenD changes its verdict on 10.26\% of videos across blur placements. JPEG reveals a larger problem. Its mean accuracy is 88.03\%, above GenD's clean result, yet 17.95\% of videos receive both verdicts as the JPEG placement varies. A mean over individual decisions conceals this sensitivity.
+\fig{paired}{All-placement accuracy (left, \%) and flip rate (right, \%) under one type of degradation. Each point is the mean over three seeds.}
+
 Under blur, clean-only training already reaches 85.47\% all-placement accuracy with a 7.69\% flip rate. The mask adapter reaches 88.03\% and 7.26\%. Hard-mask training reduces flips further to 5.98\%, yet only 86.75\% of videos are consistently right. A method can make a decision more stable by making the same mistake more often.
-\subsection{Separating induced errors from existing errors}
-For each degraded input we compare GenD's clean prediction, its degraded prediction and the adapter's degraded prediction. An \emph{induced error} requires GenD to succeed on clean input and fail after degradation. A \emph{correction} is any degraded GenD error the adapter fixes. A \emph{new error} occurs when the adapter overturns a correct degraded GenD decision.
-\ctab{Paired decisions for the mask adapter. Each row pools $78\times6\times3=1{,}404$ observations. The induced errors fixed are a subset of all corrections. Counts include repeated observations of the same videos.}
+\subsection{Corrections and new errors}
+For each degraded input we compare GenD's clean prediction, its degraded prediction and the adapter's degraded prediction. An \emph{induced error} is a failure after degradation on a video GenD classified correctly when clean. A \emph{correction} is any degraded GenD error the adapter fixes. A \emph{new error} occurs when the adapter overturns a correct degraded GenD decision.
+\ctab{Paired decisions for the mask adapter. Each row pools $78\times6\times3=1{,}404$ observations. Induced errors fixed are a subset of total corrections. The same videos recur across seeds and placements.}
 \tstart{lrrrr}
-Condition & Induced errors fixed & All corrections & New errors & Net gain\\ \midrule
+Type & Induced fixed & Total fixed & New errors & Net\\ \midrule
 Blur & 38/48 (79.17\%) & 134 & 32 & $+102$\\
 JPEG & 35/42 (83.33\%) & 112 & 48 & $+64$\\
 Resize & 13/18 (72.22\%) & 87 & 47 & $+40$\\
@@ -119,13 +145,13 @@ Of 134 blur corrections, 96 (71.64\%) involve videos that GenD also misclassifie
 
 We also ask how often each model fails after degradation among videos \emph{it gets right when clean}. Under blur, this rate changes from 3.98\% to 3.94\%. Under JPEG it falls from 3.48\% to 3.18\%, while under resize it rises from 1.49\% to 3.33\%. The eligible sets differ between models. These rates measure each model's vulnerability and complement the fixed GenD denominator in Table~2.
 
-For example, on resize the adapter fixes 13 of the 18 induced errors, yet introduces 47 errors relative to degraded GenD. The net gain remains positive because it also fixes 74 cases that GenD got wrong on both clean and resized inputs.
-\newpage
-\section{Can weighting improve consistency at fixed frame scores?}
-We now switch to Experiment B. Each seed supplies one model trained with learned pooling. We cache its four frame probabilities for every placement and recompute the video prediction three ways. This isolates the effect of the pooling rule at inference. Joint training may favor the learned rule, so the experiment cannot rank three independently optimized detectors.
-\ctab{Experiment B. Three-seed means in percent. All 12 requires a correct verdict for the same video under every assignment. The last two pairs include resize, which was absent from mixed training.}
+For example, on resize the adapter fixes 13 of the 18 induced errors, yet introduces 47 errors relative to degraded GenD. Fixing 74 errors shared by clean and resized inputs keeps the net gain positive.
+
+\subsection{Pooling with fixed frame scores}
+Experiment B uses one learned model per seed. We cache its four frame probabilities for each placement and recompute the video prediction three ways (Table~3). This isolates the effect of pooling at inference. Joint training may favor the learned rule, so this comparison does not rank independently optimized detectors.
+\ctab{Experiment B. Three-seed means in percent. All 12 requires a correct verdict for the same video under every assignment. The last two pairs include resize, held out during mixed training.}
 \tstart{llrrr}
-Degradation pair & Pooling & Mean accuracy & All 12 & Flip rate\\ \midrule
+Pair & Pooling & Mean & All 12 & Flip rate\\ \midrule
 Blur + JPEG & Equal & 90.53 & 80.77 & 16.67\\
 & Confidence & 90.17 & 85.04 & \textbf{9.40}\\
 & Learned & \textbf{90.85} & \textbf{85.90} & 11.11\\ \midrule
@@ -136,36 +162,36 @@ JPEG + resize & Equal & \textbf{91.38} & 80.77 & 16.67\\
 & Confidence & 91.03 & 84.19 & \textbf{11.11}\\
 & Learned & 90.92 & \textbf{86.32} & \textbf{11.11}\\
 \tend
-\fig{intervals}{Learned minus equal pooling with paired 95\% source-group bootstrap intervals. All three mean-accuracy intervals include zero. All three intervals for all-placement accuracy lie above zero.}
-\lead{A few videos account for the change.}
+\fig{intervals}{Change in mean accuracy (left) and all-placement accuracy (right) from replacing equal weights with learned weights. Bars show paired 95\% source-group bootstrap intervals.}
+Figure~\ref{fig:intervals} shows mean changes of $+0.32$, $+0.07$ and $-0.46$ percentage points. All three intervals include zero. All-placement accuracy increases by 5.13, 5.56 and 5.56 points, respectively, with all three intervals above zero.
+\lead{Concentration of gains.}
 With learned weights, 12, 13 and 13 additional video--seed observations, respectively, are correct in all twelve placements. None loses this status. Across pairs and seeds the gains involve just nine distinct videos, all fake. Among real videos, the share consistently correct stays at 70.37\% for both rules. Correcting one missed placement can move an entire video into the all-correct category while barely moving the mean.
 
 \lead{Confidence is a strong control.}
-On blur plus JPEG, confidence weighting has the lowest flip rate. The learned rule's advantage over confidence in all-placement accuracy has an interval excluding zero only for blur plus resize ($+3.42$ points, $[0.37,7.20]$). On clean inputs, equal, confidence and learned pooling reach 91.03\%, 89.74\% and 90.17\%, respectively. The added scorer offers little benefit when all four inputs are clean.
-\newpage
-\section{Which errors increase when predictions stabilize?}
-Every false alarm sends a real video for unnecessary review. We measure the false negative rate among fake video decisions and the false positive rate among real ones at the same 0.5 threshold. The test set has nearly twice as many fake videos as real videos, so the overall mean gives more weight to the former.
-\fig{errors}{Class-specific errors across all placements in Experiment B. Learned pooling misses fewer fakes and flags more real inputs. Each rate uses only observations from the corresponding class.}
+On blur plus JPEG, confidence weighting has the lowest flip rate. The learned rule's advantage over confidence in all-placement accuracy has an interval excluding zero only for blur plus resize ($+3.42$ points, $[0.37,7.20]$). On clean inputs, equal, confidence and learned pooling reach 91.03\%, 89.74\% and 90.17\%, respectively. Equal pooling gives the highest clean accuracy on this split.
+
+\section{Error Analysis}\subsection{Missed fakes and false alarms}
+Figure~\ref{fig:errors} shows the trade-off behind the gain in all-placement accuracy. We measure the false negative rate among fake video decisions and the false positive rate among real ones at the same 0.5 threshold. The test set has nearly twice as many fake videos as real videos, so the overall mean gives more weight to the former.
+\fig{errors}{False negative rate among fakes (left, \%) and false positive rate among real videos (right, \%) across all placements. The panels use different horizontal scales.}
 \lead{What the scorer learned.}
-The two clean frames receive 78.5--79.1\% of the total weight under learned pooling, compared with 54.7--55.9\% under confidence weighting and 50\% under equal pooling. The ranking loss rewards visual quality. A sharp face can still produce a misleading forensic score, and emphasizing it can amplify a false alarm.
+The two clean frames together receive 78.5--79.1\% of the total weight under learned pooling, compared with 54.7--55.9\% under confidence weighting and 50\% under equal pooling. The ranking loss rewards visual quality. A sharp face can still produce a misleading forensic score, and emphasizing it can amplify a false alarm.
 
 The clearest trade-off appears under JPEG plus resize. Learned pooling correctly flags 65 additional fake observations but generates 78 additional false alarms, a net loss of 13 correct decisions out of 2,808. Balanced accuracy, the mean of fake recall and real specificity, falls from 89.80\% to 87.56\%. The same pattern holds for blur plus JPEG (88.54\% to 87.48\%) and blur plus resize (89.46\% to 88.19\%).
 
 \lead{Two cases under blur plus JPEG.} Consider a fake video. Equal pooling gets 10, 9 and 11 of twelve placements right across the three seeds. Learned pooling gets all twelve right each time. On one real video the counts fall from 9, 9 and 4 to just 2 in every seed. This real video stays in the unstable category under both rules, hiding the extra errors from the all-placement metric.
-\subsection{Can frame disagreement tell us when to switch?}
-We tested a gate using $d=\max_i p_i-\min_i p_i$. When $d>\tau$ it selects learned pooling. Otherwise it uses confidence. For each seed we evaluated the 25th, 50th and 75th percentiles of $d$ on blur-plus-JPEG validation data. We ranked thresholds by all-placement accuracy, then mean accuracy, then ascending percentile. The first two candidates tied on both metrics for every seed, selecting the 25th percentile.
+\subsection{Disagreement-based gating}
+We tested a gate using $d=\max_i p_i-\min_i p_i$. When $d>\tau$ the gate selects learned pooling. Otherwise it uses confidence weighting. For each seed we evaluated the 25th, 50th and 75th percentiles of $d$ on blur-plus-JPEG validation data. We ranked thresholds by all-placement accuracy, then mean accuracy, then ascending percentile. The first two candidates tied on both metrics for every seed, selecting the 25th percentile.
 
-Across $3\times3\times78\times12=8{,}424$ mixed test observations, the gate changed 3,425 scores relative to learned pooling. \textbf{No score crossed the decision threshold.} The switch therefore prevented no false alarms. At low disagreement, reweighting similar frame scores left the label unchanged.
+Across $3\times3\times78\times12=8{,}424$ mixed test observations, the gate changed 3,425 scores relative to learned pooling. \textbf{No score crossed the decision threshold.} The gate prevented no false alarms. Whenever the gate selected confidence weighting, both rules already agreed on the class. 
 
-\newpage
-\section{Robustness checks and limits}
+\section{Additional Experiments and Limitations}
 \lead{Feature restoration.}
-The restoration variant in Table~1 adds five times the mean cosine distance between adapted frame features and their clean GenD targets to $L_A$. It leads on partial resize but trails the mask adapter on partial blur and JPEG. As a separate stress test we applied the same transformation to \emph{all four} frames, leaving no clean observations to compensate. The restoration variant has higher cosine similarity to the clean GenD features in all three conditions, yet its classification accuracy is lower in each case. The added objective changes training as well as feature geometry. Closeness to the original feature alone is an unreliable proxy for a correct verdict.
+The restoration variant in Table~1 adds five times the mean cosine distance between adapted frame features and their clean GenD targets to $L_A$. It leads on partial resize but trails the mask adapter on partial blur and JPEG. In a separate stress test (Table~4), we applied the same transformation to \emph{all four} frames, leaving no clean observations to compensate. The restoration variant has higher cosine similarity to the clean GenD features in all three conditions, yet its classification accuracy is lower in each case. The added objective changes training as well as feature geometry. Closeness to the original feature alone is an unreliable proxy for a correct verdict.
 \ctab{All four frames degraded. Cosine similarity is measured against clean GenD features. These conditions are excluded from the six-placement results.}
 \tstart{lrrrr}
  & \multicolumn{2}{c}{Cosine similarity} & \multicolumn{2}{c}{Accuracy (\%)}\\
 \cmidrule(lr){2-3}\cmidrule(l){4-5}
-Condition & Mask adapter & Restoration & Mask adapter & Restoration\\ \midrule
+Condition & Mask & Restore & Mask & Restore\\ \midrule
 Blur & 0.490 & 0.566 & 87.18 & 85.04\\
 JPEG & 0.492 & 0.525 & 86.75 & 81.62\\
 Resize & 0.496 & 0.556 & 89.32 & 88.03\\
@@ -174,13 +200,16 @@ Resize & 0.496 & 0.556 & 89.32 & 88.03\\
 In a separate transfer check, we trained an adapter on DFDC part 0~\cite{dfdc} and evaluated on all 518 Celeb-DF videos. On that common target set, clean accuracy fell from 85.14\% for frozen GenD to 81.34\% after adaptation. Under partial blur it fell from 83.72\% to 76.33\%. This result cautions against assuming that adaptation transfers across datasets. The target population differs from the 78-video evaluation in Table~1.
 
 \lead{Scope.}
-The experiments cover synthetic transformations at fixed strengths on preselected crops. They do not test failures in face tracking, other frame budgets, or changes in video codecs. Each of the 27 real test videos accounts for 3.70 percentage points of real all-placement accuracy within a seed. A larger independent test set with more real videos would help establish whether the false-alarm trade-off persists.
+The experiments cover synthetic transformations at fixed strengths on preselected crops. In deployment, a detector typically sees a single realization of a video. Exhaustive placement tests are controlled stress tests and do not estimate how frequently each placement occurs in practice. They do not test failures in face tracking, other frame budgets, or changes in video codecs. Each of the 27 real test videos accounts for 3.70 percentage points of real all-placement accuracy within a seed. A larger independent test set with more real videos would help establish whether the false-alarm trade-off persists.
 \section{Conclusion}
 Partial degradation makes the choice of frames consequential. Clean-only adaptation accounts for much of the improvement over frozen GenD. Learned pooling helps a small set of fakes remain detectable across placements, at the cost of more false alarms. For a review queue with limited capacity, we would select thresholds on validation data to target a common false positive rate, freeze them, then compare achieved false positive rates and fake recall on independent videos.
 \begingroup
 \small
 \begin{thebibliography}{9}
-\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\setlength{\itemsep}{2pt}\linespread{1.04}
+\widowpenalty=9000
+\clubpenalty=9000
+\setlength{\parskip}{0pt}
 \bibitem{gend} A. Yermakov, J. Cech, J. Matas, and M. Fritz.
 \href{https://openaccess.thecvf.com/content/WACV2026/papers/Yermakov_Deepfake_Detection_that_Generalizes_Across_Benchmarks_WACV_2026_paper.pdf}{Deepfake Detection that Generalizes Across Benchmarks}. WACV, 2026.
 \bibitem{pool} P. Charitidis, G. Kordopatis-Zilos, S. Papadopoulos, and I. Kompatsiaris.
