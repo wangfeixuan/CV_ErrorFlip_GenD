@@ -4,7 +4,7 @@ Residual adaptation and learned frame weighting for GenD · AI3143 Computer Visi
 
 ## Compile the report
 
-Open `main.tex` in Overleaf and choose **pdfLaTeX**. The five vector figures and the references are included. No model files, Python environment or raw data are needed to compile. The two-column layout uses the Times family for text and mathematics via mathptmx. The public copy compiles anonymously. A private copy can define `\PaperAuthors` in a local `authors.tex` file. Keep that file and any compiled document with student numbers out of version control.
+Open `main.tex` in Overleaf and choose **pdfLaTeX**. The five vector figures and the references are included. No model files, Python environment or raw data are needed to compile. The report uses the supplied IEEE Transactions journal template with the unmodified IEEEtran.cls (v1.8b). The class uses the letterpaper option for US Letter, with Times text and math via mathptmx. Course information takes the place of the sample publication header. The original class license and credits are included in IEEEtran.cls. The public copy compiles anonymously. A private copy can define `\PaperAuthors` in a local `authors.tex` file. Keep that file and any compiled document with student numbers out of version control.
 
 For a local TeX Live installation, run the following from this directory.
 
