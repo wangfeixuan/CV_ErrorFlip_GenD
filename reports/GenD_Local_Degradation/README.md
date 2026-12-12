@@ -27,6 +27,12 @@ python figures.py
 
 The architecture script draws Figure 2 as a vector PDF and exports a high-resolution PNG. It uses the Grace Hopper illustration from Matplotlib sample data to depict clean, blurred and JPEG-compressed inputs. This example is independent of the test videos. The two rows show separately trained models. Only the learned rule in B uses the scorer. The main paper uses the PDF files directly. Install Ghostscript to embed the Times fonts when regenerating the figures. All figure captions are set by LaTeX.
 
+### Optional horizontal layout
+
+Run python architecture_horizontal.py to produce figures/horizontal.pdf and figures/horizontal.png. This alternative layout illustrates learned pooling in experiment B with clean, blurred, JPEG-compressed and resized thumbnails. The four thumbnails show transformations individually. A mixed test example contains two clean frames and two different degradations.
+
+The script uses a local figures/portrait.png if available. Otherwise it uses the Matplotlib example portrait. The input portrait and both generated outputs are ignored by Git. The default public report keeps its existing two-row diagram.
+
 The published snapshot in `plot_data.json` uses probabilities and proportions before rounding. Figure 1 contains the six anonymized scores for one real clip, with the first bit of each mask corresponding to frame 1. Figure 2 is a schematic. Figures 3–5 use aggregate results.
 
 - `paired` stores mean accuracy, all-six accuracy and flip rate.
