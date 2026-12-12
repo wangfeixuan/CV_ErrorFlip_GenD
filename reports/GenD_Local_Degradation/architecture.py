@@ -1,4 +1,4 @@
-"""Draw the HDA computation graph using Python. All coordinates are in diagram units."""
+"""Draw both independent experiments using Python. All coordinates are in diagram units."""
 from io import BytesIO
 from pathlib import Path
 
@@ -10,7 +10,7 @@ from reportlab.lib.utils import ImageReader
 
 root = Path(__file__).resolve().parent / 'figures'
 root.mkdir(exist_ok=True)
-W,H = 1240,364
+W,H = 1080,461
 c=canvas.Canvas(str(root/'design.pdf'),pagesize=(W,H),invariant=True,initialFontName='Times-Roman')
 c.setTitle('GenD residual adaptation and learned frame weighting')
 ink='#253741'
@@ -66,94 +66,71 @@ face=photo.crop((128,86,398,356)).resize((144,144))
 stream=BytesIO()
 face.save(stream,'JPEG',quality=30,subsampling=2)
 jpeg=Image.open(BytesIO(stream.getvalue())).convert('RGB')
-samples=[face,face.filter(ImageFilter.GaussianBlur(3.2)),jpeg,face]
-ypos=[47,137,227,317]
-for i,(y,im,tag) in enumerate(zip(ypos,samples,['Clean','Blur','JPEG','Clean']),1):
-    rect(35,y-41,68,82,'#FFFFFF',blue if tag=='Clean' else gold,5,1.45)
-    c.drawImage(ImageReader(im),40,H-y-19,58,56)
-    sub(15,y-5,'x',i,23)
-    label(69,y+30,tag,17)
-    wire((104,y),(128,y))
-# Shared encoder and feature vectors, one per frame.
-poly([(130,12),(252,66),(252,298),(130,352)],'#A9D9E2')
-label(191,149,'GenD',25,bold)
-label(191,181,'ViT-L/14',21)
-label(191,212,'Frozen',20,italic)
-for i,y in enumerate([82,148,216,282],1):
-    wire((253,y),(273,y))
-    sub(301,y-21,'z',i)
-    for j,col in enumerate(['#77BECF','#D6EEF1','#97C8D8','#77B0C6','#C1E3E8','#72B8CA']):
-        rect(276+j*8.3,y-7,7.2,18,col,blue,0,.65)
-    wire((326,y),(345,y),tip=False)
-wire((345,82),(345,282),tip=False)
-dot(345,182)
 
-sub(365,161,'z','i')
-# A residual branch operating on each feature, with an identity shortcut.
-rect(382,49,332,268,'#EFF8FA',blue,13,1.9,[6,5])
-label(548,76,'Residual adapter',23,bold,blue)
-wire((345,182),(402,182),tip=False)
-dot(402,182)
-wire((402,182),(402,116),(593,116),(593,161))
-label(499,101,'Identity',18,italic)
-wire((402,182),(424,182))
-poly([(426,144),(467,166),(467,198),(426,220)],'#8ECCD9')
-wire((468,182),(498,182))
-poly([(500,166),(541,144),(541,220),(500,198)],'#FFDA7E')
-label(446,237,'Down',18)
-label(521,237,'Up',18)
-wire((541,182),(571,182))
-dot(593,182,20,'#FFFFFF')
-wire((583,182),(603,182),tip=False,width=2.2)
-wire((593,172),(593,192),tip=False,width=2.2)
-wire((614,182),(635,182))
-rect(637,148,60,68,'#FFFFFF',blue,6)
-label(667,170,'L2',20,italic)
-label(667,194,'Norm',18)
-label(548,273,'GELU + dropout',19)
-label(548,300,'Scale by tanh(a)',18,italic)
-wire((698,182),(742,182),tip=False)
-dot(742,182)
-sub(728,162,'h','i')
-# Heads and outputs. Class softmax is per frame, weight softmax spans all frames.
-for y,head,fc,edge,glyph,idx,kind in [
-    (81,'Classification head','#FFF6DE',gold,'p',0,'Class softmax'),
-    (283,'Reliability scorer','#FDF0ED',coral,'w',1,'Frame softmax')]:
-    rect(754,y-71,281,142,fc,edge,12,1.9,[6,5])
-    label(894,y-48,head,22,bold,edge)
-    wire((742,182),(742,y),(772,y))
-    if not idx:
-        rect(774,y-22,89,44,'#FFE09D',gold,5)
-        label(818.5,y,'Linear',19)
-    else:
-        for left,right in [(783,817),(817,851)]:
-            for yy in ([y-16,y+16] if left==783 else [y-24,y,y+24]):
-                for zz in ([y-24,y,y+24] if left==783 else [y]):
-                    wire((left,yy),(right,zz),tip=False,color='#A67A74',width=1.25)
-        for x,ys in [(783,[-16,16]),(817,[-24,0,24]),(851,[0])]:
-            for dy in ys:dot(x,y+dy,6.5,'#EFAAA0',coral,1.2)
-    wire((864,y),(891,y))
-    for j in range(4):
-        rect(893+j*32,y-18,32,36,'#FFFFFF',edge,0,1.25)
-        sub(909+32*j,y,glyph,j+1,22)
-    label(893,y+47,kind,19)
-    wire((1022,y),(1087,y),(1087,150 if not idx else 214))
-# Weighted reduction, then the common screening threshold.
-dot(1087,182,30,'#D4ECE7',teal,2)
-poly([(1075,167),(1099,167),(1100,175),(1098,175),(1096,170),(1082,170),(1093,181),(1081,194),(1096,194),(1099,188),(1101,188),(1099,197),(1074,197),(1074,195),(1087,182),(1075,169)],ink,ink,.7)
-
-
-wire((1118,182),(1153,182))
-label(1136,161,'P',23,italic)
-rect(1155,147,81,70,'#F5F8F9',ink,7)
-label(1195,171,'Cutoff',19)
-label(1195,196,'0.5',20)
-wire((1195,147),(1195,111))
-wire((1195,217),(1195,253))
-rect(1155,69,81,40,'#FCE6E2',coral,6)
-rect(1155,255,81,40,'#E1F2EF',teal,6)
-label(1195,89,'Fake',21,bold,coral)
-label(1195,275,'Real',21,bold,teal)
+blur=face.filter(ImageFilter.GaussianBlur(3.2))
+def inputs(y,last):
+    for n,(tag,im) in enumerate([("Clean",face),("Blur",blur),last,("Clean",face)]):
+        x=4+66*n
+        rect(x,y-43,61,86,"#FFFFFF",blue if tag=="Clean" else gold,5,1.5)
+        c.drawImage(ImageReader(im),x+3,H-y-14,55,54)
+        label(x+30.5,y+28,tag,19)
+    wire((264,y),(293,y))
+    poly([(295,y-60),(392,y-40),(392,y+40),(295,y+60)],'#A9D9E2')
+    label(343,y-13,'GenD',24,bold)
+    label(343,y+15,'Frozen',20,italic)
+    wire((392,y),(437,y))
+    sub(416,y-21,'z','i',24)
+def adapter(y,name,units):
+    rect(439,y-68,209,136,'#EFF8FA',blue,11,1.85,[6,4])
+    label(543,y-46,'Adapter '+name,23,bold,blue)
+    wire((439,y),(469,y),tip=False)
+    dot(457,y)
+    wire((457,y),(457,y-26),(617,y-26),(617,y-19))
+    poly([(470,y-21),(495,y-10),(495,y+10),(470,y+21)],'#8ECCD9')
+    wire((495,y),(526,y))
+    poly([(528,y-10),(553,y-21),(553,y+21),(528,y+10)],'#FFDA7E')
+    wire((553,y),(597,y))
+    dot(617,y,18,'#FFFFFF')
+    label(617,y,'+',28,bold)
+    label(543,y+43,str(units)+' units, L2 norm',20)
+    wire((635,y),(675,y),tip=False)
+def box(x,y,w,h,text,fill,edge):
+    rect(x,y-h/2,w,h,fill,edge,7,1.6)
+    label(x+w/2,y,text,21,bold,edge)
+def heading(x,y,t,color):
+    c.setFont(bold,24)
+    c.setFillColor(HexColor(color))
+    c.drawString(x,H-y-7,t)
+heading(4,20,"A    Residual adaptation",blue)
+heading(4,227,"B    Frame weighting",teal)
+label(891,20,'One degradation, six placements',21,italic)
+label(891,227,'Two degradations, twelve placements',21,italic)
+style('#C5D6DA',1.6)
+c.line(3,H-197,1077,H-197)
+inputs(115,('Blur',blur))
+adapter(115,'A',128)
+wire((675,115),(704,115))
+box(706,115,135,57,'Classifier A','#FFF4D8','#896019')
+wire((841,115),(901,115))
+sub(870,93,'p','i',24)
+box(903,115,172,57,'Equal weights','#E1F3EF','#286F66')
+inputs(337,('JPEG',jpeg))
+adapter(337,'B',64)
+dot(675,337)
+wire((675,337),(675,291),(704,291))
+wire((675,337),(675,386),(704,386))
+box(706,291,135,54,'Classifier B','#FFF4D8','#896019')
+box(706,386,135,54,'Scorer','#FCE5E0','#9E4B43')
+wire((841,291),(873,291),(873,274),(901,274))
+wire((873,291),(873,337),(901,337))
+wire((873,337),(873,400),(901,400))
+dot(873,291);dot(873,337)
+sub(869,253,'p','i',23)
+wire((841,386),(854,386),(854,445),(989,445),(989,423),color=coral)
+sub(917,427,'w','i',23)
+box(903,274,172,43,'Equal','#E1F3EF','#286F66')
+box(903,337,172,43,'Confidence','#E1F3EF','#286F66')
+box(903,400,172,43,'Learned','#FCE5E0','#9E4B43')
 c.showPage()
 c.save()
 if __name__=='__main__':

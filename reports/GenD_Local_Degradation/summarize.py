@@ -59,6 +59,20 @@ for condition, q in p.groupby("condition"):
           (gc & ~gd & ad).sum(), (gc & ~gd).sum(), (~gd & ad).sum(), (gd & ~ad).sum())
     out["paired"][condition]=results
 
+    # Check the stricter clean-and-degraded success definition.
+    ac=q.A_correct_clean
+    assert ((q.adapter_probability_clean>=.5)==q.label_int).eq(ac).all()
+    induced = gc & ~gd
+    print(condition, "strict fixes, clean-correct adapter among GenD-induced events:",
+          (induced & ac & ad).sum(), (induced & ac).sum())
+    assert (induced & ~ac).sum() == 0
+# Compare all four flags with the exported count table.
+flags = ["G_correct_clean","G_correct","A_correct_clean","A_correct"]
+cols = ["seed","condition","G_clean","G_deg","A_clean","A_deg"]
+counts = read("paired_analysis","four_state_combinations").set_index(cols)["count"]
+direct = p.rename(columns=dict(zip(flags,cols[2:]))).groupby(cols).size()
+assert counts.index.is_unique and counts.sum()==len(p)
+assert counts.eq(direct.reindex(counts.index,fill_value=0)).all()
 gained=set()
 for suite,q in mixed.groupby("suite"):
     results={}
