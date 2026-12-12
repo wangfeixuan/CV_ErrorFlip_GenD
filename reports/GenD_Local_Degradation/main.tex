@@ -32,28 +32,38 @@ Deepfake detection, frame aggregation, image degradation, residual adaptation, v
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{C}{onsider} a video screening system that can inspect just four face crops per upload. Suppose a moment of camera motion blurs two frames. Will it matter which two are affected? Fig.~\ref{fig:example} illustrates how the location of the affected frames can change a decision. For one real video, GenD assigns a fake probability of 0.432 when frames 1 and 2 are blurred. Moving the second blur to frame 3 raises the score to 0.540, enough to flag the video. The number of degraded frames and the blur strength stay fixed. This shifts the decision from automatic acceptance to manual review.
+\IEEEPARstart{C}{onsider} a video screening system that can inspect just four face crops per upload. Suppose a moment of camera motion blurs two frames. Will it matter which two are affected? Fig.~\ref{fig:example} illustrates how the location of the affected frames can change a decision. For one real video, GenD~\cite{gend} assigns a fake probability of 0.432 when frames 1 and 2 are blurred. Moving the second blur to frame 3 raises the score to 0.540, enough to flag the video. The number of degraded frames and the blur strength stay fixed. This shifts the decision from automatic acceptance to manual review.
 \fig{example}{Predicted fake probability for a real test video (seed 2026). Moving blur from frames 1 and 2 to frames 1 and 3 pushes GenD above the 0.5 threshold. The mask adapter stays below it for all six placements.}
 
-A detector may achieve high average accuracy while making inconsistent predictions on individual videos. Conversely, a detector that always predicts the same class is stable even when it is wrong. We therefore track both the correctness of each decision and the set of decisions for each video.
+A detector can be accurate on average yet inconsistent on individual videos. Hendrycks and Dietterich~\cite{flip} measure prediction changes along sequences of perturbed images. Here, the six ways of blurring two of four frames have no natural order. We ask whether any two placements produce different labels for the same video. We also check whether every placement yields the correct label, since a consistently wrong decision is stable too.
 
 We ask three questions. How often does moving the degradation change a decision? How much does exposure to partial blur add beyond training on clean faces? With frame scores held fixed, which videos benefit from weighting, and which incur new errors?
 
 To answer these questions, we enumerate all possible placements for each test video. We pair each degraded decision with its clean counterpart to distinguish a failure caused by degradation from an error already present on the clean video.
 \section{Related Work}
-GenD evaluates generalization across benchmarks and averages probabilities from 32 uniformly sampled frames at test time~\cite{gend}. Its experiments on image transformations motivate our choice of blur, JPEG compression and resizing. We reduce the sampling budget to four frames to study a regime in which a single frame accounts for one quarter of an equally weighted prediction.
-
-Charitidis et al.~\cite{pool} study how the processing and aggregation of frame predictions influence video decisions. Le and Woo~\cite{quality} address quality variation through intra-model collaboration. We investigate where these problems intersect. Holding degradation strength and count fixed allows us to isolate the effect of placement. Reusing the same frame probabilities then isolates what changes when the detector assigns different weights to those frames.
-
 \begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{figures/design.pdf}
 \caption{GenD with residual adaptation and learned frame weighting. The shared adapter adds a scaled residual to each frozen feature before normalization. The classifier yields fake probabilities $p_i$ and the scorer assigns weights $w_i$ across the four frames. Their weighted sum gives the video score $P=\sum_i w_i p_i$. Experiment A uses equal weights and bypasses the scorer. The Matplotlib sample portrait of Grace Hopper illustrates the inputs only.}
 \label{fig:model}
 \end{figure*}
+
+\subsection{Robustness to image degradation}
+FaceForensics++~\cite{ff} evaluates face manipulation detectors at different compression levels. DeeperForensics-1.0~\cite{deep} extends testing to distortions including Gaussian blur and JPEG compression. DeepfakeBench~\cite{bench} standardizes data processing and evaluation across detectors. These benchmarks motivate a paired comparison in which the video, frame indices, transformation strength and number of affected frames remain fixed. Only the assignment of transformations to frames changes.
+
+Different detectors address quality variation at different stages. LipForensics~\cite{lip} uses mouth motion to detect forgeries when post-processing obscures fine visual artifacts. Le and Woo~\cite{quality} encourage representations of different image qualities to share information during training. Our four sampled faces may be far apart in time. We therefore study adaptation of individual face features and test how far training on clean examples alone can account for any improvement.
+
+\subsection{Adapting a pretrained detector}
+GenD~\cite{gend} adapts a pretrained vision encoder by tuning layer normalization parameters and applying metric learning to normalized features. Our starting point is its trained CLIP~\cite{clip} image encoder. Gao et al.~\cite{adapter} use a bottleneck adapter to blend learned features with pretrained CLIP representations. In deepfake detection, DeepShield~\cite{shield} combines local patch supervision with global feature diversification. Our adapter operates on cached frame vectors. This lets us compare training objectives without changing the encoder or extracting a new set of features for each run.
+
+\subsection{From frame scores to video decisions}
+Charitidis et al.~\cite{pool} examine how preprocessing and prediction aggregation affect video-level deepfake detection. GenD averages probabilities from 32 uniformly sampled frames. Its authors also tested a single layer of cross-frame self-attention and reported no clear improvement over averaging~\cite{gend}. With four frames, each score contributes one quarter of the mean. We ask how often a change in weighting moves the prediction across the decision threshold.
+
+For face recognition, Yang et al.~\cite{nan} learn to favor high-quality face images. For deepfake detection, Lu et al.~\cite{rfea} combine multiple forensic signals and emphasize frames with strong evidence of manipulation. A clear face need not contain the strongest evidence of forgery. We compare two practical proxies for reliability, classifier confidence and a learned preference for clean frames. We keep the four probabilities identical across pooling rules and separately count missed fakes and false alarms.
+
 \section{Method}
 Fig.~\ref{fig:model} shows the two decisions we study separately. Experiment A changes how we train the adapter and classifier. Experiment B uses a separate model trained on mixed degradation and changes only the rule for combining its predictions. The two models have different training objectives and checkpoints, so their gains cannot be added. Neither model needs a clean reference video or a map of the degraded frames at inference.
 \subsection{Shared representation}
-We cache the normalized 1,024-dimensional feature $z_i$ from the frozen GenD CLIP ViT-L/14 encoder. The adapter adds a residual to each feature and normalizes the sum.
+We cache the normalized 1,024-dimensional feature $z_i$ from the frozen GenD CLIP ViT-L/14 encoder. Following the residual feature adaptation principle of CLIP-Adapter~\cite{adapter}, we add a learned residual to each feature. We use a trainable scalar gate and normalize the sum.
 \begin{equation}
  h_i=\frac{z_i+\tanh(a)R(z_i)}{\|z_i+\tanh(a)R(z_i)\|_2}.
 \end{equation}
@@ -88,7 +98,7 @@ We use 518 videos from Celeb-DF v2~\cite{celeb} with four aligned $256\times256$
 We apply a Gaussian blur with a $9\times9$ kernel, JPEG compression at quality 30 with 4:2:0 subsampling, or bicubic downsampling to 25\% of each side followed by resizing back. Experiment A assigns one transformation to two of four frames, giving $\binom{4}{2}=6$ placements. Experiment B assigns two different transformations to distinct frames, giving $4\times3=12$. Each condition gives 468 or 936 video decisions per seed, respectively. Only blur is used for degraded training in A. In B, both pairs involving resize are held out from training.
 
 \lead{Training.}
-We use AdamW, batches of 32 and seeds 2026, 2027 and 2028 on the same split. A uses a 128-unit bottleneck, dropout 0.10, learning rate $10^{-3}$ and weight decay $10^{-4}$. We allow 60 epochs with patience 12, monitoring clean and blur validation loss. B uses a 64-unit bottleneck, dropout 0.15, a 32-unit scorer, learning rate $5\times10^{-4}$ and weight decay $10^{-3}$. We allow 40 epochs with patience 10, monitoring validation accuracy on blur plus JPEG.
+We use AdamW~\cite{adam}, batches of 32 and seeds 2026, 2027 and 2028 on the same split. A uses a 128-unit bottleneck, dropout 0.10, learning rate $10^{-3}$ and weight decay $10^{-4}$. We allow 60 epochs with patience 12, monitoring clean and blur validation loss. B uses a 64-unit bottleneck, dropout 0.15, a 32-unit scorer, learning rate $5\times10^{-4}$ and weight decay $10^{-3}$. We allow 40 epochs with patience 10, monitoring validation accuracy on blur plus JPEG.
 
 \lead{Three outcomes.}
 For video $v$, let $r_v$ be the fraction of placements it classifies correctly. We average $r_v$ for \emph{mean accuracy}, count $r_v=1$ for \emph{all-placement accuracy} and count $0<r_v<1$ for the \emph{flip rate}. The remaining videos are consistently wrong. A lower flip rate alone can therefore be misleading. We compute each metric per seed before averaging.
@@ -158,7 +168,7 @@ On blur plus JPEG, confidence weighting has the lowest flip rate. The learned ru
 Fig.~\ref{fig:errors} shows the trade-off behind the gain in all-placement accuracy. We measure the false negative rate among fake video decisions and the false positive rate among real ones at the same 0.5 threshold. The test set has nearly twice as many fake videos as real videos, so the overall mean gives more weight to the former.
 \fig{errors}{False negative rate among fakes (left, \%) and false positive rate among real videos (right, \%) across all placements. The vertical scales differ between panels.}
 \lead{What the scorer learned.}
-The two clean frames together receive 78.5--79.1\% of the total weight under learned pooling, compared with 54.7--55.9\% under confidence weighting and 50\% under equal pooling. The ranking loss rewards visual quality. A sharp face can still produce a misleading forensic score, and emphasizing it can amplify a false alarm.
+The two clean frames together receive 78.5--79.1\% of the total weight under learned pooling, compared with 54.7--55.9\% under confidence weighting and 50\% under equal pooling. The ranking loss rewards visual quality. The preference for cleaner inputs resembles the behavior observed in face recognition~\cite{nan}. A sharp face can still produce a misleading forensic score, and emphasizing it can amplify a false alarm.
 
 The clearest trade-off appears under JPEG plus resize. Learned pooling correctly flags 65 additional fake observations but generates 78 additional false alarms, a net loss of 13 correct decisions out of 2,808. Balanced accuracy, the mean of fake recall and real specificity, falls from 89.80\% to 87.56\%. The same pattern holds for blur plus JPEG (88.54\% to 87.48\%) and blur plus resize (89.46\% to 88.19\%).
 
@@ -171,7 +181,6 @@ Across $3\times3\times78\times12=8{,}424$ mixed test observations, the gate chan
 \section{Additional Experiments and Limitations}
 \lead{Feature restoration.}
 The restoration variant in Table~\ref{tab:accuracy} adds five times the mean cosine distance between adapted frame features and their clean GenD targets to $L_A$. It leads on partial resize but trails the mask adapter on partial blur and JPEG. In a separate stress test (Table~\ref{tab:restoration}), we applied the same transformation to \emph{all four} frames, leaving no clean observations to compensate. The restoration variant has higher cosine similarity to the clean GenD features in all three conditions, yet its classification accuracy is lower in each case. The added objective changes training as well as feature geometry. Closeness to the original feature alone is an unreliable proxy for a correct verdict.
-\newpage
 \ctab{restoration}{All four frames degraded. Cosine similarity is measured against clean GenD features. These conditions are excluded from the six-placement results.}
 \tstart{lrrrr}
  & \multicolumn{2}{c}{Cosine similarity} & \multicolumn{2}{c}{Accuracy (\%)}\\
@@ -186,19 +195,40 @@ In a separate transfer check, we trained an adapter on DFDC part 0~\cite{dfdc} a
 
 \lead{Scope.}
 The experiments cover synthetic transformations at fixed strengths on preselected crops. In deployment, a detector typically sees a single realization of a video. Exhaustive placement tests are controlled stress tests and do not estimate how frequently each placement occurs in practice. They do not test failures in face tracking, other frame budgets, or changes in video codecs. Each of the 27 real test videos accounts for 3.70 percentage points of real all-placement accuracy within a seed. A larger independent test set with more real videos would help establish whether the false-alarm trade-off persists.
-% Match the final two columns in the journal layout.
-\newpage
 \section{Conclusion}
 Partial degradation makes the choice of frames consequential. Clean-only adaptation accounts for much of the improvement over frozen GenD. Learned pooling helps a small set of fakes remain detectable across placements, at the cost of more false alarms. For a review queue with limited capacity, we would select thresholds on validation data to target a common false positive rate, freeze them, then compare achieved false positive rates and fake recall on independent videos.
 
-\begin{thebibliography}{5}
-\bibitem{gend} A. Yermakov, J. Cech, J. Matas, and M. Fritz,
-\href{https://openaccess.thecvf.com/content/WACV2026/papers/Yermakov_Deepfake_Detection_that_Generalizes_Across_Benchmarks_WACV_2026_paper.pdf}{“Deepfake detection that generalizes across benchmarks,”} in \emph{Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV)}, 2026.
-\bibitem{pool} P. Charitidis, G. Kordopatis-Zilos, S. Papadopoulos, and I. Kompatsiaris,
-\href{https://arxiv.org/abs/2006.07084}{“Investigating the impact of pre-processing and prediction aggregation on the DeepFake detection task,”} \emph{arXiv:2006.07084}, 2020.
-\bibitem{quality} B. M. Le and S. S. Woo, \href{https://openaccess.thecvf.com/content/ICCV2023/papers/Le_Quality-Agnostic_Deepfake_Detection_with_Intra-model_Collaborative_Learning_ICCV_2023_paper.pdf}{“Quality-agnostic deepfake detection with intra-model collaborative learning,”} in \emph{Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)}, 2023.
-\bibitem{celeb} Y. Li, X. Yang, P. Sun, H. Qi, and S. Lyu,
-\href{https://arxiv.org/abs/1909.12962}{“Celeb-DF: A large-scale challenging dataset for DeepFake forensics,”} in \emph{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2020.
+\begin{thebibliography}{99}
+\bibitem{gend} A. Yermakov, J. Cech, J. Matas, and M. Fritz, \href{https://openaccess.thecvf.com/content/WACV2026/papers/Yermakov_Deepfake_Detection_that_Generalizes_Across_Benchmarks_WACV_2026_paper.pdf}{“Deepfake detection that generalizes across benchmarks,”} in \emph{Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV)}, 2026, pp. 773--783.
+
+\bibitem{flip} D. Hendrycks and T. Dietterich, \href{https://arxiv.org/abs/1903.12261}{“Benchmarking neural network robustness to common corruptions and perturbations,”} in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2019.
+
+\bibitem{ff} A. R\"ossler, D. Cozzolino, L. Verdoliva, C. Riess, J. Thies, and M. Nie{\ss}ner, \href{https://openaccess.thecvf.com/content_ICCV_2019/papers/Rossler_FaceForensics_Learning_to_Detect_Manipulated_Facial_Images_ICCV_2019_paper.pdf}{“FaceForensics++: Learning to detect manipulated facial images,”} in \emph{Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)}, 2019, pp. 1--11.
+
+\bibitem{deep} L. Jiang, R. Li, W. Wu, C. Qian, and C. C. Loy, \href{https://openaccess.thecvf.com/content_CVPR_2020/papers/Jiang_DeeperForensics-1.0_A_Large-Scale_Dataset_for_Real-World_Face_Forgery_Detection_CVPR_2020_paper.pdf}{“DeeperForensics-1.0: A large-scale dataset for real-world face forgery detection,”} in \emph{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2020, pp. 2889--2898.
+
+\bibitem{bench} Z. Yan, Y. Zhang, X. Yuan, S. Lyu, and B. Wu, \href{https://papers.nips.cc/paper/2023/hash/0e735e4b4f07de483cbe250130992726-Abstract-Datasets_and_Benchmarks.html}{“DeepfakeBench: A comprehensive benchmark of deepfake detection,”} in \emph{Adv. Neural Inf. Process. Syst.}, vol. 36, 2023, doi: 10.52202/075280-0201.
+
+\bibitem{lip} A. Haliassos, K. Vougioukas, S. Petridis, and M. Pantic, \href{https://openaccess.thecvf.com/content/CVPR2021/papers/Haliassos_Lips_Dont_Lie_A_Generalisable_and_Robust_Approach_To_Face_CVPR_2021_paper.pdf}{“Lips don't lie: A generalisable and robust approach to face forgery detection,”} in \emph{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2021, pp. 5039--5049.
+
+\bibitem{quality} B. M. Le and S. S. Woo, \href{https://openaccess.thecvf.com/content/ICCV2023/papers/Le_Quality-Agnostic_Deepfake_Detection_with_Intra-model_Collaborative_Learning_ICCV_2023_paper.pdf}{“Quality-agnostic deepfake detection with intra-model collaborative learning,”} in \emph{Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)}, 2023, pp. 22378--22389.
+
+\bibitem{clip} A. Radford \emph{et al.}, \href{https://proceedings.mlr.press/v139/radford21a.html}{“Learning transferable visual models from natural language supervision,”} in \emph{Proc. 38th Int. Conf. Mach. Learn. (ICML)}, vol. 139, 2021, pp. 8748--8763.
+
+\bibitem{adapter} P. Gao \emph{et al.}, \href{https://doi.org/10.1007/s11263-023-01891-x}{“CLIP-Adapter: Better vision-language models with feature adapters,”} \emph{Int. J. Comput. Vis.}, vol. 132, no. 2, pp. 581--595, 2024.
+
+\bibitem{shield} Y. Cai \emph{et al.}, \href{https://openaccess.thecvf.com/content/ICCV2025/papers/Cai_DeepShield_Fortifying_Deepfake_Video_Detection_with_Local_and_Global_Forgery_ICCV_2025_paper.pdf}{“DeepShield: Fortifying deepfake video detection with local and global forgery analysis,”} in \emph{Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)}, 2025, pp. 12524--12534.
+
+\bibitem{pool} P. Charitidis, G. Kordopatis-Zilos, S. Papadopoulos, and I. Kompatsiaris, \href{https://arxiv.org/abs/2006.07084}{“Investigating the impact of pre-processing and prediction aggregation on the DeepFake detection task,”} \emph{arXiv:2006.07084}, 2020.
+
+\bibitem{nan} J. Yang \emph{et al.}, \href{https://openaccess.thecvf.com/content_cvpr_2017/papers/Yang_Neural_Aggregation_Network_CVPR_2017_paper.pdf}{“Neural aggregation network for video face recognition,”} in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2017, pp. 4362--4371.
+
+\bibitem{rfea} S. Lu, Y. Zhou, Z. Chang, Q. Hao, and X. Meng, \href{https://doi.org/10.3390/app162010170}{“RFEA: Reliable forensic evidence aggregation for deepfake video detection,”} \emph{Appl. Sci.}, vol. 16, no. 20, Art. no. 10170, 2026.
+
+\bibitem{celeb} Y. Li, X. Yang, P. Sun, H. Qi, and S. Lyu, \href{https://openaccess.thecvf.com/content_CVPR_2020/papers/Li_Celeb-DF_A_Large-Scale_Challenging_Dataset_for_DeepFake_Forensics_CVPR_2020_paper.pdf}{“Celeb-DF: A large-scale challenging dataset for DeepFake forensics,”} in \emph{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2020, pp. 3207--3216.
+
+\bibitem{adam} I. Loshchilov and F. Hutter, \href{https://openreview.net/forum?id=Bkg6RiCqY7}{“Decoupled weight decay regularization,”} in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2019.
+
 \bibitem{dfdc} B. Dolhansky \emph{et al.}, \href{https://arxiv.org/abs/2006.07397}{“The DeepFake Detection Challenge (DFDC) dataset,”} \emph{arXiv:2006.07397}, 2020.
 \end{thebibliography}
 \end{document}
