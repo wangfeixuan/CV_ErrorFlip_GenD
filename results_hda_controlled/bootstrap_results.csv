@@ -1,0 +1,7 @@
+suite,comparison,metric,difference,ci_low,ci_high,groups,resamples,unit
+seen_blur_jpeg,learned-uniform,mean_mask_accuracy,0.003205128205128205,-0.02845638440150635,0.03312114197530862,52,10000,source_group
+seen_blur_jpeg,learned-confidence,mean_mask_accuracy,0.006766381766381766,-0.01701446759259259,0.030821917808219176,52,10000,source_group
+unseen_blur_resize,learned-uniform,mean_mask_accuracy,0.0007122507122507123,-0.03129507915900321,0.029630898021308964,52,10000,source_group
+unseen_blur_resize,learned-confidence,mean_mask_accuracy,0.004629629629629629,-0.0259746040996041,0.031635802469135804,52,10000,source_group
+unseen_jpeg_resize,learned-uniform,mean_mask_accuracy,-0.004629629629629629,-0.04184634736454356,0.02849002849002849,52,10000,source_group
+unseen_jpeg_resize,learned-confidence,mean_mask_accuracy,-0.0010683760683760685,-0.03102506153976742,0.025770343277873392,52,10000,source_group

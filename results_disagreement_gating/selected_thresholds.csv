@@ -1,0 +1,4 @@
+seed,candidate,threshold,validation_strict_worst,validation_mean_mask,validation_learned_selection_fraction,selection_rule,clean_accuracy
+2026,q25,0.0121236403074362,0.7948717948717948,0.9155982905982906,0.75,"max strict worst, then mean-mask, then q25/q50/q75",0.9102564102564102
+2027,q25,0.0117501164368149,0.7948717948717948,0.9155982905982906,0.75,"max strict worst, then mean-mask, then q25/q50/q75",0.9230769230769231
+2028,q25,0.0155116555470157,0.8076923076923077,0.9017094017094016,0.7489316239316239,"max strict worst, then mean-mask, then q25/q50/q75",0.9102564102564102

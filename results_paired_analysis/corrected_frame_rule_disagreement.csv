@@ -1,0 +1,25 @@
+seed,condition,model,videos,disagreement_count,disagreement_rate,rule_a,rule_b
+2026,clean,GenD,78,1,0.01282051282051282,argmax of mean frame logits,mean frame fake probability >= 0.5
+2026,clean,Uniform_Adapter,78,1,0.01282051282051282,argmax of mean frame logits,mean frame fake probability >= 0.5
+2026,blur_1111,GenD,78,0,0.0,argmax of mean frame logits,mean frame fake probability >= 0.5
+2026,blur_1111,Uniform_Adapter,78,0,0.0,argmax of mean frame logits,mean frame fake probability >= 0.5
+2026,jpeg_1111,GenD,78,1,0.01282051282051282,argmax of mean frame logits,mean frame fake probability >= 0.5
+2026,jpeg_1111,Uniform_Adapter,78,2,0.02564102564102564,argmax of mean frame logits,mean frame fake probability >= 0.5
+2026,resize_1111,GenD,78,0,0.0,argmax of mean frame logits,mean frame fake probability >= 0.5
+2026,resize_1111,Uniform_Adapter,78,0,0.0,argmax of mean frame logits,mean frame fake probability >= 0.5
+2027,clean,GenD,78,1,0.01282051282051282,argmax of mean frame logits,mean frame fake probability >= 0.5
+2027,clean,Uniform_Adapter,78,0,0.0,argmax of mean frame logits,mean frame fake probability >= 0.5
+2027,blur_1111,GenD,78,0,0.0,argmax of mean frame logits,mean frame fake probability >= 0.5
+2027,blur_1111,Uniform_Adapter,78,0,0.0,argmax of mean frame logits,mean frame fake probability >= 0.5
+2027,jpeg_1111,GenD,78,1,0.01282051282051282,argmax of mean frame logits,mean frame fake probability >= 0.5
+2027,jpeg_1111,Uniform_Adapter,78,2,0.02564102564102564,argmax of mean frame logits,mean frame fake probability >= 0.5
+2027,resize_1111,GenD,78,0,0.0,argmax of mean frame logits,mean frame fake probability >= 0.5
+2027,resize_1111,Uniform_Adapter,78,3,0.038461538461538464,argmax of mean frame logits,mean frame fake probability >= 0.5
+2028,clean,GenD,78,1,0.01282051282051282,argmax of mean frame logits,mean frame fake probability >= 0.5
+2028,clean,Uniform_Adapter,78,1,0.01282051282051282,argmax of mean frame logits,mean frame fake probability >= 0.5
+2028,blur_1111,GenD,78,0,0.0,argmax of mean frame logits,mean frame fake probability >= 0.5
+2028,blur_1111,Uniform_Adapter,78,3,0.038461538461538464,argmax of mean frame logits,mean frame fake probability >= 0.5
+2028,jpeg_1111,GenD,78,1,0.01282051282051282,argmax of mean frame logits,mean frame fake probability >= 0.5
+2028,jpeg_1111,Uniform_Adapter,78,2,0.02564102564102564,argmax of mean frame logits,mean frame fake probability >= 0.5
+2028,resize_1111,GenD,78,0,0.0,argmax of mean frame logits,mean frame fake probability >= 0.5
+2028,resize_1111,Uniform_Adapter,78,5,0.0641025641025641,argmax of mean frame logits,mean frame fake probability >= 0.5

@@ -1,0 +1,10 @@
+seed,suite,events,confidence_selected,learned_selected,probability_changed_vs_learned,class_changed_vs_learned,confidence_learned_class_disagreements,class_disagreements_in_confidence_region,proposed_vs_learned_accuracy_difference
+2026,seen_blur_jpeg,936,383,553,383,0,39,0,0.0
+2026,unseen_blur_resize,936,357,579,356,0,33,0,0.0
+2026,unseen_jpeg_resize,936,369,567,369,0,35,0,0.0
+2027,seen_blur_jpeg,936,375,561,374,0,49,0,0.0
+2027,unseen_blur_resize,936,366,570,366,0,41,0,0.0
+2027,unseen_jpeg_resize,936,367,569,366,0,51,0,0.0
+2028,seen_blur_jpeg,936,407,529,407,0,19,0,0.0
+2028,unseen_blur_resize,936,405,531,405,0,13,0,0.0
+2028,unseen_jpeg_resize,936,399,537,399,0,17,0,0.0
