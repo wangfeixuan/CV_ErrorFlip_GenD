@@ -129,7 +129,7 @@ Flip weighting changes accuracy by about 0.07 points or less relative to the mas
 
 \subsection{Sensitivity to degradation placement}
 As Figure~\ref{fig:paired} shows, frozen GenD changes its verdict on 10.26\% of videos across blur placements. JPEG reveals a larger problem. Its mean accuracy is 88.03\%, above GenD's clean result, yet 17.95\% of videos receive both verdicts as the JPEG placement varies. A mean over individual decisions conceals this sensitivity.
-\fig{paired}{All-placement accuracy (left, \%) and flip rate (right, \%) under one type of degradation. Each point is the mean over three seeds.}
+\fig{paired}{All-placement accuracy (left, \%) and flip rate (right, \%) averaged over three seeds. Darker cells indicate higher values within each panel.}
 
 Under blur, clean-only training already reaches 85.47\% all-placement accuracy with a 7.69\% flip rate. The mask adapter reaches 88.03\% and 7.26\%. Hard-mask training reduces flips further to 5.98\%, yet only 86.75\% of videos are consistently right. A method can make a decision more stable by making the same mistake more often.
 \subsection{Corrections and new errors}
@@ -162,7 +162,7 @@ JPEG + resize & Equal & \textbf{91.38} & 80.77 & 16.67\\
 & Confidence & 91.03 & 84.19 & \textbf{11.11}\\
 & Learned & 90.92 & \textbf{86.32} & \textbf{11.11}\\
 \tend
-\fig{intervals}{Change in mean accuracy (left) and all-placement accuracy (right) from replacing equal weights with learned weights. Bars show paired 95\% source-group bootstrap intervals.}
+\fig{intervals}{Change in mean accuracy (left) and all-placement accuracy (right) from replacing equal weights with learned weights. Horizontal lines show paired 95\% source-group bootstrap intervals.}
 Figure~\ref{fig:intervals} shows mean changes of $+0.32$, $+0.07$ and $-0.46$ percentage points. All three intervals include zero. All-placement accuracy increases by 5.13, 5.56 and 5.56 points, respectively, with all three intervals above zero.
 \lead{Concentration of gains.}
 With learned weights, 12, 13 and 13 additional video--seed observations, respectively, are correct in all twelve placements. None loses this status. Across pairs and seeds the gains involve just nine distinct videos, all fake. Among real videos, the share consistently correct stays at 70.37\% for both rules. Correcting one missed placement can move an entire video into the all-correct category while barely moving the mean.
@@ -172,7 +172,7 @@ On blur plus JPEG, confidence weighting has the lowest flip rate. The learned ru
 
 \section{Error Analysis}\subsection{Missed fakes and false alarms}
 Figure~\ref{fig:errors} shows the trade-off behind the gain in all-placement accuracy. We measure the false negative rate among fake video decisions and the false positive rate among real ones at the same 0.5 threshold. The test set has nearly twice as many fake videos as real videos, so the overall mean gives more weight to the former.
-\fig{errors}{False negative rate among fakes (left, \%) and false positive rate among real videos (right, \%) across all placements. The panels use different horizontal scales.}
+\fig{errors}{False negative rate among fakes (left, \%) and false positive rate among real videos (right, \%) across all placements. The vertical scales differ between panels.}
 \lead{What the scorer learned.}
 The two clean frames together receive 78.5--79.1\% of the total weight under learned pooling, compared with 54.7--55.9\% under confidence weighting and 50\% under equal pooling. The ranking loss rewards visual quality. A sharp face can still produce a misleading forensic score, and emphasizing it can amplify a false alarm.
 
